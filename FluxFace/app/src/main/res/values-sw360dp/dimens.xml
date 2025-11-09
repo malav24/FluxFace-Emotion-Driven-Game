@@ -1,0 +1,6 @@
+<resources>
+    <!-- Smaller toolbar buttons for narrow screens -->
+    <dimen name="toolbar_button_height">40dp</dimen>
+    <dimen name="toolbar_button_padding">4dp</dimen>
+</resources>
+
