@@ -319,52 +319,17 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void showWrongSolutionDialog() {
-        stopTimer(); // Stop the timer
+        stopTimer();
         new AlertDialog.Builder(this)
                 .setTitle("Oho! Not Quite...")
                 .setMessage("The solution is not correct. Keep trying?")
                 .setPositiveButton("Continue", (dialog, which) -> {
-                    startTimer(); // Resume the timer
+                    timerHandler.postDelayed(timerRunnable, 0);
+                    dialog.dismiss();
                 })
                 .setNegativeButton("Main Menu", (dialog, which) -> finish())
                 .setCancelable(false)
                 .show();
-    }
-
-    /**
-     * Logs the result of the game (win or loss) to the database.
-     */
-// ... (code before this method is unchanged) ...
-
-    /**
-     * Logs the result of the game (win or loss) to the database.
-     * This is the single, correct method for saving game data.
-     */
-
-    private void saveBestTime(boolean isWin, long newTimeInSeconds) {
-        // Get the current user's email from SharedPreferences
-        SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
-        String userEmail = prefs.getString("userEmail", null);
-
-        if (userEmail == null) {
-            // User is not logged in, don't save score to database
-            Toast.makeText(this, "Log in to save your score!", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        DatabaseHelper dbHelper = new DatabaseHelper(this);
-        int userId = dbHelper.getUserId(userEmail);
-
-        if (userId != -1) {
-            // THIS CALL WAS CAUSING THE ERROR
-            dbHelper.addGameResult(userId, currentDifficulty, (int) newTimeInSeconds, score, isWin);
-
-            // Check if it's a new best time
-            int bestTime = dbHelper.getBestTime(userId, currentDifficulty);
-            if (newTimeInSeconds == bestTime) {
-                Toast.makeText(this, "New Best Time!", Toast.LENGTH_SHORT).show();
-            }
-        }
     }
     private void logGameResult(boolean isWin, long timeInSeconds) {
         // Apply win bonus if they won
@@ -470,7 +435,7 @@ public class GameActivity extends AppCompatActivity {
             for (int j = 0; j < 9; j++) {
                 if (playerGrid[i][j] == 0) {
                     isComplete = false;
-                    break; // Found an empty cell, no need to check further
+                    break;
                 }
             }
             if (!isComplete) {
@@ -478,36 +443,25 @@ public class GameActivity extends AppCompatActivity {
             }
         }
 
-        // --- If not complete, show the "Not Finished" pop-up ---
+        // --- If not complete, show the pop-up and STOP ---
         if (!isComplete) {
             showNotFinishedDialog();
             return;
         }
 
-        // --- If board IS complete, check for errors ---
-        boolean foundError = false;
-        for (int i = 0; i < 9; i++) {
-            for (int j = 0; j < 9; j++) {
-                if (playerGrid[i][j] != solutionGrid[i][j]) {
-                    foundError = true;
-                    break;
-                }
-            }
-            if (foundError) {
-                break;
-            }
-        }
+        // --- If board IS complete, check the RULES ---
+        boolean isCorrect = isSudokuSolutionValid(playerGrid);
 
-        // --- Report the results ---
         long timeInSeconds = (System.currentTimeMillis() - startTime) / 1000;
-        if (foundError) {
-            // Board is full but incorrect
-            logGameResult(false, timeInSeconds); // Log a loss
-            showWrongSolutionDialog();
-        } else {
+
+        if (isCorrect) {
             // Board is full and correct
-            logGameResult(true, timeInSeconds); // Log a win
+            logGameResult(true, timeInSeconds);
             showWinDialog(timeInSeconds);
+        } else {
+            // Board is full but incorrect
+            logGameResult(false, timeInSeconds);
+            showWrongSolutionDialog();
         }
     }
 
@@ -663,11 +617,6 @@ public class GameActivity extends AppCompatActivity {
         return grid;
     }
 
-    // --- ADDED THESE TWO NEW METHODS ---
-
-    /**
-     * Finds all cells with the same number and highlights them.
-     */
     private void highlightMatchingNumbers(String number) {
         if (number == null || number.isEmpty()) {
             return;
@@ -688,9 +637,6 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Clears all previously highlighted number cells.
-     */
     private void clearNumberHighlights() {
         for (TextView cell : highlightedCells) {
             // Restore its original complex background
@@ -698,5 +644,52 @@ public class GameActivity extends AppCompatActivity {
             cell.setBackground(createCellBackground(pos[0], pos[1], cellBackgroundColor, thickLineColor));
         }
         highlightedCells.clear();
+    }
+
+    private boolean isSudokuSolutionValid(int[][] grid) {
+        for (int i = 0; i < 9; i++) {
+            // Check row i
+            if (!isUnitValid(grid[i])) {
+                return false;
+            }
+
+            // Check column i
+            int[] column = new int[9];
+            for (int j = 0; j < 9; j++) {
+                column[j] = grid[j][i];
+            }
+            if (!isUnitValid(column)) {
+                return false;
+            }
+        }
+
+        // Check 3x3 subgrids
+        for (int i = 0; i < 9; i += 3) {
+            for (int j = 0; j < 9; j += 3) {
+                int[] block = new int[9];
+                int index = 0;
+                for (int row = i; row < i + 3; row++) {
+                    for (int col = j; col < j + 3; col++) {
+                        block[index++] = grid[row][col];
+                    }
+                }
+                if (!isUnitValid(block)) {
+                    return false;
+                }
+            }
+        }
+
+        return true; // All checks passed
+    }
+
+    private boolean isUnitValid(int[] unit) {
+        if (unit.length != 9) return false;
+        Set<Integer> set = new HashSet<>();
+        for (int number : unit) {
+            if (number < 1 || number > 9 || !set.add(number)) {
+                return false; // Contains duplicate or invalid number
+            }
+        }
+        return set.size() == 9;
     }
 }

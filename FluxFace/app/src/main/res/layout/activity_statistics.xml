@@ -51,17 +51,17 @@
             <TextView
                 android:id="@+id/statBestEasy"
                 style="@style/StatText"
-                android:text="Easy: --:--" />
+                android:text="Calm Mode: --:--" />
 
             <TextView
                 android:id="@+id/statBestNormal"
                 style="@style/StatText"
-                android:text="Normal: --:--" />
+                android:text="Normal Mode: --:--" />
 
             <TextView
                 android:id="@+id/statBestHard"
                 style="@style/StatText"
-                android:text="Hard: --:--" />
+                android:text="Challenge Mode: --:--" />
 
             <TextView
                 style="@style/StatHeader"

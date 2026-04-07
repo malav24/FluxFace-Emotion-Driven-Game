@@ -61,7 +61,7 @@ import okhttp3.Response;
 public class MainActivity4 extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     // --- Configuration ---
-    private static final String SERVER_URL = "http://i192.168.1.38:5000/predict";
+    private static final String SERVER_URL = "http://192.168.1.38:5000/predict";
     private static final int CAMERA_PERMISSION_CODE = 123;
     private static final String[] REQUIRED_PERMISSIONS = new String[]{Manifest.permission.CAMERA};
 
@@ -278,33 +278,36 @@ public class MainActivity4 extends AppCompatActivity implements NavigationView.O
             return;
         }
 
-        loadingDialog.show();
+        loadingDialog.show(); // Show the loading dialog immediately
 
-        imageCapture.takePicture(cameraExecutor, new ImageCapture.OnImageCapturedCallback() {
-            @Override
-            public void onCaptureSuccess(@NonNull ImageProxy image) {
-                ByteBuffer buffer = image.getPlanes()[0].getBuffer();
-                byte[] bytes = new byte[buffer.remaining()];
-                buffer.get(bytes);
-                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+        // 🔹 NEW: Add a 1.5 second delay before taking the picture
+        // This gives the camera time to auto-focus and the user to "hold the smile"
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
 
-                Bitmap grayBitmap = toGrayscale(bitmap);
-                analyzeImageEmotion(grayBitmap);
+            // All the original logic now runs *after* the delay
+            imageCapture.takePicture(cameraExecutor, new ImageCapture.OnImageCapturedCallback() {
+                @Override
+                public void onCaptureSuccess(@NonNull ImageProxy image) {
+                    ByteBuffer buffer = image.getPlanes()[0].getBuffer();
+                    byte[] bytes = new byte[buffer.remaining()];
+                    buffer.get(bytes);
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    analyzeImageEmotion(bitmap);
+                    image.close();
+                }
 
-                image.close();
-            }
+                @Override
+                public void onError(@NonNull ImageCaptureException exception) {
+                    Log.e("CameraX", "Photo capture failed: " + exception.getMessage(), exception);
+                    runOnUiThread(() -> {
+                        loadingDialog.dismiss();
+                        Toast.makeText(MainActivity4.this, "Failed to capture image.", Toast.LENGTH_SHORT).show();
+                    });
+                }
+            });
 
-            @Override
-            public void onError(@NonNull ImageCaptureException exception) {
-                Log.e("CameraX", "Photo capture failed: " + exception.getMessage(), exception);
-                runOnUiThread(() -> {
-                    loadingDialog.dismiss();
-                    Toast.makeText(MainActivity4.this, "Failed to capture image.", Toast.LENGTH_SHORT).show();
-                });
-            }
-        });
+        }, 1500); // 1500 milliseconds = 1.5 seconds
     }
-
     private void analyzeImageEmotion(Bitmap bitmap) {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);

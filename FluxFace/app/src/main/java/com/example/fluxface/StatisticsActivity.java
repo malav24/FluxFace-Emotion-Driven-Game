@@ -46,9 +46,9 @@ public class StatisticsActivity extends AppCompatActivity {
         if (userEmail == null) {
             Toast.makeText(this, "Please log in to view stats", Toast.LENGTH_SHORT).show();
             // Set all stats to default text if not logged in
-            statBestEasy.setText("Easy: --:--");
-            statBestNormal.setText("Normal: --:--");
-            statBestHard.setText("Hard: --:--");
+            statBestEasy.setText("Calm Mode: --:--");
+            statBestNormal.setText("Normal Mode: --:--");
+            statBestHard.setText("Challenge Mode: --:--");
             statTotalPlayed.setText("Total Games Played: 0");
             statWinPercentage.setText("Win Percentage: --%");
             return;
@@ -70,9 +70,9 @@ public class StatisticsActivity extends AppCompatActivity {
         double winPercentage = dbHelper.getWinPercentage(userId);
 
         // --- Display Stats ---
-        statBestEasy.setText("Easy: " + formatTime(bestEasy));
-        statBestNormal.setText("Normal: " + formatTime(bestNormal));
-        statBestHard.setText("Hard: " + formatTime(bestHard));
+        statBestEasy.setText("Calm Mode: " + formatTime(bestEasy));
+        statBestNormal.setText("Normal Mode: " + formatTime(bestNormal));
+        statBestHard.setText("Challenge Mode: " + formatTime(bestHard));
         statTotalPlayed.setText("Total Games Played: " + totalPlayed);
 
         // --- NEW: Display the calculated win percentage ---

@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fillViewport="true"
     android:background="@drawable/parchment_texture">
 
@@ -35,60 +36,82 @@
             android:fontFamily="@font/cinzel"
             android:layout_marginBottom="25dp" />
 
-
-        <EditText
-            android:id="@+id/signupName"
-            android:layout_width="280dp"
-            android:layout_height="wrap_content"
-            android:hint="Full Name"
-            android:inputType="textPersonName"
-            android:padding="12dp"
-            android:textColor="@color/ink_text"
-            android:background="@drawable/parchment_input_box"
-            android:layout_marginBottom="15dp" />
-
-
-        <EditText
-            android:id="@+id/signupEmail"
-            android:layout_width="280dp"
-            android:layout_height="wrap_content"
-            android:hint="Email"
-            android:inputType="textEmailAddress"
-            android:padding="12dp"
-            android:textColor="@color/ink_text"
-            android:background="@drawable/parchment_input_box"
-            android:layout_marginBottom="15dp" />
-
-        <EditText
-            android:id="@+id/signupPassword"
-            android:layout_width="280dp"
-            android:layout_height="wrap_content"
-            android:hint="Password"
-            android:inputType="textPassword"
-            android:padding="12dp"
-            android:textColor="@color/ink_text"
-            android:background="@drawable/parchment_input_box"
-            android:layout_marginBottom="15dp" />
+                <EditText
+                    android:id="@+id/signupName"
+                    android:layout_width="280dp"
+                    android:layout_height="wrap_content"
+                    android:hint="Full Name"
+                    android:textColorHint="#8A8A8A"
+                    android:inputType="textPersonName"
+                    android:padding="12dp"
+                    android:textColor="@color/ink_text"
+                    android:background="@drawable/parchment_input_box"
+                    android:layout_marginBottom="15dp" />
 
 
-        <EditText
-            android:id="@+id/signupConfirmPassword"
-            android:layout_width="280dp"
-            android:layout_height="wrap_content"
-            android:hint="Confirm Password"
-            android:inputType="textPassword"
-            android:padding="12dp"
-            android:textColor="@color/ink_text"
-            android:background="@drawable/parchment_input_box"
-            android:layout_marginBottom="20dp" />
+                <EditText
+                    android:id="@+id/signupEmail"
+                    android:layout_width="280dp"
+                    android:layout_height="wrap_content"
+                    android:hint="Email"
+                    android:textColorHint="#8A8A8A"
+                    android:inputType="textEmailAddress"
+                    android:padding="12dp"
+                    android:textColor="@color/ink_text"
+                    android:background="@drawable/parchment_input_box"
+                    android:layout_marginBottom="15dp" />
 
-        <ImageButton
-            android:id="@+id/signupButton"
-            android:layout_width="172dp"
-            android:layout_height="174dp"
-            android:src="@drawable/signup"
-            android:scaleType="fitCenter"
-            android:background="@android:color/transparent" />
+                <!-- MODIFIED: Added TextInputLayout Wrapper -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="280dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="15dp"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/ink_text"
+                    app:boxBackgroundMode="none"
+                    android:hint="Password"
+                    android:textColorHint="#8A8A8A">
 
-    </LinearLayout>
-</ScrollView>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/signupPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:padding="12dp"
+                        android:textColor="@color/ink_text"
+                        android:background="@drawable/parchment_input_box" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- MODIFIED: Added TextInputLayout Wrapper -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="280dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/ink_text"
+                    app:boxBackgroundMode="none"
+                    android:hint="Confirm Password"
+                    android:textColorHint="#8A8A8A">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/signupConfirmPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:padding="12dp"
+                        android:textColor="@color/ink_text"
+                        android:background="@drawable/parchment_input_box" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    android:id="@+id/signupButton"
+                    android:layout_width="172dp"
+                    android:layout_height="174dp"
+                    android:src="@drawable/signup"
+                    android:scaleType="fitCenter"
+                    android:background="@android:color/transparent" />
+
+            </LinearLayout>
+        </ScrollView>
